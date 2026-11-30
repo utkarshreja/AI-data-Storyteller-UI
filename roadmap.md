@@ -1,12 +1,10 @@
 # Roadmap
 
-## Done
-- [x] Add the uploaded logo (icon + "AI Data Storyteller" wordmark) to the sidebar, welcome screen and browser tab icon
-- [x] Rename the app everywhere to "AI Data Storyteller"
-- [x] Animate the orange background (drifting aurora, slow sweeping glow, breathing orbs)
-- [x] Remove the dark box/border around the logo so the icon floats on its own
-- [x] Make the chat sidebar resizable by dragging its right edge (saved between visits)
-- [x] Ship the logo and background image files with the code so they show when the repo is run locally in VS Code
-
-## Open
-- (none)
+## Website enhancement
+- [ ] Preserve homepage, branding, animated background, scrolling and sidebar resize
+- [ ] Replace promotion with grouped navigation and create every dedicated page
+- [ ] Add Cloud-backed private files, chats, projects, insights, history and exports
+- [ ] Implement dataset parsing, profiling, cleaning, charts, comparison and anomaly detection
+- [ ] Add real AI answers, reports, recommendations and analysis templates
+- [ ] Add honest connection states, loading, errors and empty states
+- [ ] Test routes, real uploads, analysis, exports and persistence
