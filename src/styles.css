@@ -88,7 +88,7 @@
   --accent-foreground: oklch(0.97 0.005 70);
   --destructive: oklch(0.68 0.2 25);
   --destructive-foreground: oklch(0.97 0.005 70);
-  --success: oklch(0.77 0.15 150);
+  --success: var(--primary);
   --border: oklch(1 0 0 / 0.08);
   --border-strong: oklch(0.8 0.08 60 / 0.25);
   --input: oklch(1 0 0 / 0.1);
@@ -99,8 +99,8 @@
   --chart-1: oklch(0.74 0.16 55);
   --chart-2: oklch(0.84 0.13 75);
   --chart-3: oklch(0.65 0.18 35);
-  --chart-4: oklch(0.77 0.15 150);
-  --chart-5: oklch(0.7 0.12 250);
+  --chart-4: oklch(0.9 0.06 75);
+  --chart-5: oklch(0.6 0.1 50);
   --sidebar: oklch(0.15 0.006 50 / 0.6);
   --sidebar-foreground: oklch(0.97 0.005 70);
   --sidebar-primary: oklch(0.74 0.16 55);
@@ -171,3 +171,6 @@
 /* Invisible scrollbars — scrolling still works, track hidden */
 * { scrollbar-width: none; -ms-overflow-style: none; }
 *::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+:root { --google-background: #131314; --google-border: #8E918F; --google-foreground: #E3E3E3; }
+.google-sign-in { background: var(--google-background); border-color: var(--google-border); color: var(--google-foreground); }

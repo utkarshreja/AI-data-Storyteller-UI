@@ -8,6 +8,7 @@ export type UploadedDoc = {
   name: string;
   size: number;
   type: string;
+  id?: string;
 };
 
 export type Chat = {
@@ -15,6 +16,7 @@ export type Chat = {
   title: string;
   messages: ChatMessage[];
   doc: UploadedDoc | null;
+  createdAt?: string;
 };
 
 export const ACCEPTED_EXT = ["pdf", "docx", "xlsx", "csv", "txt"];

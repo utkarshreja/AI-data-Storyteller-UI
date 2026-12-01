@@ -6,7 +6,9 @@ import { cn } from "@/lib/utils";
 import { SIDEBAR_MAX, SIDEBAR_MIN } from "@/hooks/use-sidebar-resize";
 import type { Chat } from "./types";
 import { Logo } from "./Navbar";
-import { toast } from "sonner";
+import { WorkspaceNav } from "@/components/workspace/WorkspaceNav";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 type Props = {
   chats: Chat[];
@@ -19,6 +21,7 @@ type Props = {
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
   onShare: () => void;
+  onNavigate?: () => void;
   width?: number;
   resizing?: boolean;
   onResizeStart?: (clientX: number) => void;
@@ -26,19 +29,22 @@ type Props = {
   onResizeNudge?: (delta: number) => void;
 };
 
-export function Sidebar({ chats, activeId, collapsed, onToggle, onSelect, onNew, onRename, onDuplicate, onDelete, onShare, width, resizing, onResizeStart, onResizeReset, onResizeNudge }: Props) {
+export function Sidebar({ chats, activeId, collapsed, onToggle, onSelect, onNew, onRename, onDuplicate, onDelete, onShare, width, resizing, onResizeStart, onResizeReset, onResizeNudge, onNavigate }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [search, setSearch] = useState("");
+  const [searching, setSearching] = useState(false);
 
   if (collapsed) {
     return (
       <aside className="flex w-14 shrink-0 flex-col items-center gap-2 glass rounded-3xl border border-border bg-sidebar py-3">
         <Tooltip><TooltipTrigger asChild>
-          <button onClick={onToggle} aria-label="Expand sidebar" className="grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground"><PanelLeftOpen className="size-4" /></button>
+          <Button variant="ghost" onClick={onToggle} aria-label="Expand sidebar" className="grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-hover hover:text-foreground"><PanelLeftOpen className="size-4" /></Button>
         </TooltipTrigger><TooltipContent side="right">Expand</TooltipContent></Tooltip>
         <Tooltip><TooltipTrigger asChild>
-          <button onClick={onNew} aria-label="New chat" className="grid size-9 place-items-center rounded-lg bg-primary/15 text-primary hover:bg-primary/25"><Plus className="size-4" /></button>
+          <Button variant="ghost" onClick={onNew} aria-label="New chat" className="grid size-9 place-items-center rounded-lg bg-primary/15 text-primary hover:bg-primary/25"><Plus className="size-4" /></Button>
         </TooltipTrigger><TooltipContent side="right">New Chat</TooltipContent></Tooltip>
+        <div className="flex-1 overflow-y-auto"><WorkspaceNav collapsed onSelect={onNavigate}/></div>
       </aside>
     );
   }
@@ -75,22 +81,24 @@ export function Sidebar({ chats, activeId, collapsed, onToggle, onSelect, onNew,
       <div className="flex items-center justify-between px-4 pt-4 pb-5">
         <Logo onClick={() => onSelect(chats[0]?.id ?? "")} />
         <div className="flex items-center gap-0.5">
-        <button onClick={() => toast("Search chats coming soon")} aria-label="Search chats" className="grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-hover hover:text-foreground"><Search className="size-4" /></button>
+        <Button variant="ghost" onClick={() => setSearching(v=>!v)} aria-label="Search chats" className="grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-hover hover:text-foreground"><Search className="size-4" /></Button>
         {onToggle && (
           <Tooltip><TooltipTrigger asChild>
-            <button onClick={onToggle} aria-label="Collapse sidebar" className="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-hover hover:text-foreground"><PanelLeftClose className="size-4" /></button>
+            <Button variant="ghost" onClick={onToggle} aria-label="Collapse sidebar" className="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-hover hover:text-foreground"><PanelLeftClose className="size-4" /></Button>
           </TooltipTrigger><TooltipContent side="right">Collapse</TooltipContent></Tooltip>
         )}
         </div>
       </div>
       <div className="px-3">
-        <button onClick={onNew} className="relative flex w-full items-center gap-2.5 overflow-hidden rounded-xl border border-border bg-gradient-to-r from-elevated to-transparent px-4 py-3 text-sm font-medium text-primary transition hover:from-hover after:absolute after:inset-x-6 after:bottom-0 after:h-px after:bg-gradient-to-r after:from-transparent after:via-primary after:to-transparent">
+        <Button variant="ghost" onClick={onNew} className="relative flex w-full items-center gap-2.5 overflow-hidden rounded-xl border border-border bg-gradient-to-r from-elevated to-transparent px-4 py-3 text-sm font-medium text-primary transition hover:from-hover after:absolute after:inset-x-6 after:bottom-0 after:h-px after:bg-gradient-to-r after:from-transparent after:via-primary after:to-transparent">
           <SquarePen className="size-4" /> New Chat
-        </button>
+        </Button>
       </div>
-      <div className="mt-6 px-4 pb-2 text-xs font-medium tracking-wide text-muted-foreground">RECENT CHATS</div>
-      <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 pb-4">
-        {chats.map((c) => (
+      <nav className="mt-5 flex-1 overflow-y-auto px-2 pb-4">
+        <WorkspaceNav onSelect={onNavigate}/>
+        <div className="mt-5 px-2 pb-2 text-[10px] tracking-wide text-subtle">RECENT CONVERSATIONS</div>
+        {searching && <Input autoFocus aria-label="Search chats" placeholder="Search chats…" value={search} onChange={e=>setSearch(e.target.value)} className="mb-2"/>}
+        {chats.filter(c=>c.title.toLowerCase().includes(search.toLowerCase())).slice(0,12).map((c) => (
           <div
             key={c.id}
             className={cn(
@@ -109,17 +117,16 @@ export function Sidebar({ chats, activeId, collapsed, onToggle, onSelect, onNew,
                 className="min-w-0 flex-1 rounded bg-elevated px-1 text-sm text-foreground outline-none ring-1 ring-primary"
               />
             ) : (
-              <button onClick={() => onSelect(c.id)} className="min-w-0 flex-1 truncate text-left">{c.title}</button>
+              <Button variant="ghost" onClick={() => onSelect(c.id)} className="min-w-0 flex-1 truncate text-left">{c.title}</Button>
             )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button aria-label="Chat options" className="grid size-6 place-items-center rounded opacity-0 transition hover:bg-elevated group-hover:opacity-100 data-[state=open]:opacity-100">
+                <Button variant="ghost" aria-label="Chat options" className="grid size-6 place-items-center rounded opacity-0 transition hover:bg-elevated group-hover:opacity-100 data-[state=open]:opacity-100">
                   <MoreHorizontal className="size-4" />
-                </button>
+                </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-40">
                 <DropdownMenuItem onClick={() => { setDraft(c.title); setEditing(c.id); }}><Pencil /> Rename</DropdownMenuItem>
-                <DropdownMenuItem onClick={onShare}><Share2 /> Share</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => onDuplicate(c.id)}><Copy /> Duplicate</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => onDelete(c.id)}><Trash2 /> Delete</DropdownMenuItem>
@@ -128,15 +135,6 @@ export function Sidebar({ chats, activeId, collapsed, onToggle, onSelect, onNew,
           </div>
         ))}
       </nav>
-      <div className="relative m-3 overflow-hidden rounded-2xl border border-border bg-elevated p-4 text-center">
-        <div className="upgrade-glow pointer-events-none absolute -bottom-16 -left-10 size-48 rounded-full" />
-        <div className="relative">
-          <span className="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-gradient-accent shadow-glow"><Sparkles className="size-5 text-primary-foreground" /></span>
-          <div className="font-display text-lg font-medium">Upgrade to Pro</div>
-          <p className="mt-1 text-xs text-muted-foreground">Bigger files, faster answers and unlimited chats</p>
-          <button onClick={() => toast("Pro plans are coming soon")} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-foreground py-2.5 text-sm font-medium text-background transition hover:opacity-90"><Sparkles className="size-4" /> Upgrade</button>
-        </div>
-      </div>
     </aside>
   );
 }

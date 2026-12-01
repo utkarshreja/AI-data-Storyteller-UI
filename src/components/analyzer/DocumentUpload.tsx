@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, CloudUpload, FileText, RefreshCw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useWorkspace } from "@/components/workspace/WorkspaceProvider";
 import { cn } from "@/lib/utils";
 import { formatSize, validateFile, type UploadedDoc } from "./types";
 
@@ -23,26 +24,20 @@ export function UploadedFileCard({ doc, onRemove, onReplace }: { doc: UploadedDo
 }
 
 export function DocumentUpload({ doc, onUploaded, onRemove }: { doc: UploadedDoc | null; onUploaded: (d: UploadedDoc) => void; onRemove: () => void }) {
+  const workspace = useWorkspace();
   const input = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<{ name: string; pct: number } | null>(null);
 
-  const handle = (file?: File) => {
-    if (!file) return;
+  const handle = async (file?: File) => {
+    if (!file || progress) return;
     const err = validateFile(file);
     if (err) { setError(err); return; }
-    setError(null);
-    setProgress({ name: file.name, pct: 0 });
-    let pct = 0;
-    const t = setInterval(() => {
-      pct += 12 + Math.random() * 18;
-      if (pct >= 100) {
-        clearInterval(t);
-        setProgress(null);
-        onUploaded({ name: file.name, size: file.size, type: file.type });
-      } else setProgress({ name: file.name, pct });
-    }, 140);
+    setError(null); setProgress({ name: file.name, pct: 0 });
+    try { const record = await workspace.upload(file); onUploaded({id:record.id,name:record.title,size:file.size,type:file.type}); }
+    catch (error) { setError(error instanceof Error ? error.message : "Upload failed."); }
+    finally { setProgress(null); }
   };
 
   const fileInput = (
@@ -78,12 +73,12 @@ export function DocumentUpload({ doc, onUploaded, onRemove }: { doc: UploadedDoc
         {progress ? (
           <div className="w-full max-w-xs">
             <div className="mb-2 flex justify-between text-xs text-muted-foreground">
-              <span className="truncate">{progress.name}</span><span>{Math.round(progress.pct)}%</span>
+              <span className="truncate">{progress.name}</span><span>Processing</span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-elevated">
-              <div className="h-full rounded-full bg-gradient-accent transition-all" style={{ width: `${progress.pct}%` }} />
+              <div className="h-full rounded-full bg-gradient-accent transition-all" style={{ width: "100%" }} />
             </div>
-            <p className="mt-3 text-xs text-subtle">Uploading…</p>
+            <p className="mt-3 text-xs text-subtle">Reading and saving…</p>
           </div>
         ) : (
           <>
